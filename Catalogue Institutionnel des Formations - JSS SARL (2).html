@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalogue Institutionnel des Formations - JSS SARL</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 15px;
+            text-align: center;
+        }
+        header h1 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            word-wrap: break-word;
+            animation: slideDown 0.6s ease-out;
+        }
+        header p {
+            font-size: 0.95em;
+            font-style: italic;
+            animation: fadeIn 0.8s ease-out;
+        }
+        .company-name {
+            font-size: 1.1em;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .section {
+            padding: 20px 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .section:last-child {
+            border-bottom: none;
+        }
+        h2 {
+            color: #667eea;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            word-wrap: break-word;
+        }
+        h3 {
+            color: #764ba2;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            word-wrap: break-word;
+        }
+        .info-box {
+            background: #f9f9f9;
+            padding: 12px;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+            font-size: 0.8em;
+            line-height: 1.6;
+        }
+        .info-box strong {
+            color: #667eea;
+        }
+        .info-box div {
+            margin-bottom: 6px;
+        }
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin: 15px 0;
+        }
+        @media (min-width: 768px) {
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+        .stat-number {
+            font-size: 2.2em;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.95;
+        }
+        .progress-container {
+            margin: 15px 0;
+        }
+        .progress-label {
+            font-size: 0.9em;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .progress-bar {
+            background: #e0e0e0;
+            height: 20px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.75em;
+            font-weight: bold;
+            animation: fillProgress 1.5s ease-out;
+        }
+        @keyframes fillProgress {
+            from { width: 0; }
+            to { width: var(--width); }
+        }
+        .methodology-visual {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        .methodology-visual h4 {
+            font-size: 1.1em;
+            margin-bottom: 12px;
+        }
+        .methodology-ratio {
+            display: grid;
+            grid-template-columns: 7fr 3fr;
+            gap: 8px;
+        }
+        .ratio-box {
+            background: rgba(255,255,255,0.2);
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.95em;
+        }
+        .methodology-list {
+            list-style: none;
+            margin-left: 0;
+        }
+        .methodology-list li {
+            padding: 7px 0;
+            padding-left: 25px;
+            position: relative;
+            background: #f9f9f9;
+            margin-bottom: 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        .methodology-list li:before {
+            content: "✔";
+            position: absolute;
+            left: 8px;
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1em;
+        }
+        .formation-card {
+            background: #f9f9f9;
+            padding: 13px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .formation-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.15);
+        }
+        .formation-card h4 {
+            color: #764ba2;
+            margin-bottom: 8px;
+            font-size: 1.05em;
+            word-wrap: break-word;
+        }
+        .formation-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.75em;
+            margin: 4px 4px 4px 0;
+        }
+        .formation-details {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 6px;
+            margin: 10px 0;
+            font-size: 0.8em;
+        }
+        @media (min-width: 768px) {
+            .formation-details {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+        }
+        .formation-details div {
+            background: white;
+            padding: 6px;
+            border-radius: 4px;
+        }
+        .formation-details strong {
+            color: #667eea;
+        }
+        .competences-list {
+            list-style: none;
+            padding-left: 0;
+            font-size: 0.85em;
+        }
+        .competences-list li {
+            padding: 5px 0;
+            padding-left: 18px;
+            position: relative;
+        }
+        .competences-list li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        .impact-box {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 12px 0;
+            font-size: 0.9em;
+            text-align: center;
+        }
+        .circular-progress {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(#667eea 0deg 288deg, #e0e0e0 288deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 10px auto;
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.15);
+        }
+        .circular-progress-inner {
+            width: 105px;
+            height: 105px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .circular-progress-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .circular-progress-label {
+            font-size: 0.7em;
+            color: #666;
+        }
+        .formations-distribution {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+            gap: 6px;
+            margin: 12px 0;
+        }
+        .distribution-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.8em;
+            box-shadow: 0 2px 6px rgba(102, 126, 234, 0.15);
+        }
+        .distribution-number {
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+        .other-formations {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+        @media (min-width: 768px) {
+            .other-formations {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+        }
+        .formation-item {
+            background: #f0f4ff;
+            padding: 10px;
+            border-radius: 6px;
+            border-left: 3px solid #764ba2;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+        .formation-item:hover {
+            background: #667eea;
+            color: white;
+            border-left-color: white;
+        }
+        .engagement-features {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        @media (min-width: 768px) {
+            .engagement-features {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+            }
+        }
+        .feature-box {
+            background: #f0f4ff;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            font-size: 0.85em;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .feature-box:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.03);
+        }
+        .feature-icon {
+            font-size: 1.8em;
+            margin-bottom: 8px;
+        }
+        footer {
+            background: #333;
+            color: white;
+            padding: 18px 15px;
+            text-align: center;
+        }
+        footer h2 {
+            color: white;
+            margin-bottom: 12px;
+            font-size: 1.2em;
+        }
+        .contact-info {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 12px;
+            text-align: left;
+        }
+        @media (min-width: 768px) {
+            .contact-info {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+        }
+        .contact-item {
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 6px;
+            color: #333;
+            font-size: 0.85em;
+        }
+        .contact-item strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 4px;
+        }
+        hr {
+            border: none;
+            height: 2px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #667eea);
+            margin: 18px 0;
+        }
+        p {
+            font-size: 0.93em;
+            margin-bottom: 10px;
+        }
+        @media print {
+            body {
+                background: white;
+            }
+            .container {
+                box-shadow: none;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>CATALOGUE INSTITUTIONNEL DES FORMATIONS</h1>
+            <div class="company-name">Job Solutions and Services SARL</div>
+            <p>"Former aujourd'hui les professionnels de demain."</p>
+        </header>
+
+        <div class="section">
+            <h2>INFORMATIONS LÉGALES</h2>
+            <div class="info-box">
+                <div><strong>Raison sociale :</strong> Job Solutions and Services SARL</div>
+                <div><strong>Forme juridique :</strong> Société à Responsabilité Limitée (SARL)</div>
+                <div><strong>RCCM :</strong> CD/LSHI/RCCM/25-B-00914</div>
+                <div><strong>ID NAT :</strong> 05-M6901-N80275P</div>
+                <div><strong>N° Impôt :</strong> A2531864N</div>
+                <div><strong>N° INPP :</strong> 13457/80</div>
+                <div><strong>Siège social :</strong> Lubumbashi, N°11 Avenue Centrale, Quartier Golf Karavia</div>
+                <div><strong>Pays :</strong> République Démocratique du Congo</div>
+                <div><strong>Email :</strong> Info@jss-sarl.com</div>
+                <div><strong>Contacts :</strong> +243 808 802 679 | +234 990 009 948</div>
+                <div><strong>Site web :</strong> www.jss-sarl.com</div>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="section">
+            <h2>PRÉSENTATION DE L'ENTREPRISE</h2>
+            <p>Job Solutions and Services SARL (JSS SARL) est un cabinet professionnel spécialisé en ressources humaines, formation professionnelle et accompagnement des entreprises.</p>
+            <p>Notre mission est de former, encadrer et livrer sur le marché de l'emploi des agents compétents, disciplinés et performants, capables de répondre aux exigences du monde professionnel moderne.</p>
+            <p>Nous contribuons activement au développement du capital humain en République Démocratique du Congo.</p>
+        </div>
+
+        <hr>
+
+        <div class="section">
+            <h2>IMPACT & RÉSULTATS</h2>
+            <p>Chez JSS SARL, la performance est mesurable.</p>
+            
+            <div class="stats-container">
+                <div class="stat-box">
+                    <div class="stat-label">Taux de Réussite</div>
+                    <div class="stat-number">80%</div>
+                    <div class="stat-label">Insérés ou Auto-Entrepreneurs</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Formations Disponibles</div>
+                    <div class="stat-number">13+</div>
+                    <div class="stat-label">Programmes Spécialisés</div>
+                </div>
+            </div>
+
+            <div class="impact-box">
+                <div class="circular-progress">
+                    <div class="circular-progress-inner">
+                        <div class="circular-progress-value">80%</div>
+                        <div class="circular-progress-label">Succès</div>
+                    </div>
+                </div>
+                <p><strong>80 %</strong> de nos formés ont été lancés dans le monde du travail, soit par insertion professionnelle, soit par création d'activités génératrices de revenus.</p>
+            </div>
+            <p>Notre approche pratique et orientée résultats permet à nos apprenants d'être immédiatement opérationnels.</p>
+        </div>
+
+        <hr>
+
+        <div class="section">
+            <h2>NOTRE MÉTHODOLOGIE</h2>
+            <p>Notre approche pédagogique repose sur :</p>
+            
+            <div class="methodology-visual">
+                <h4>Approche Pédagogique</h4>
+                <div class="methodology-ratio">
+                    <div class="ratio-box">70% PRATIQUE</div>
+                    <div class="ratio-box">30% THÉORIE</div>
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-label">Pratique</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="--width: 70%;">70%</div>
+                </div>
+            </div>
+            <div class="progress-container">
+                <div class="progress-label">Théorie</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="--width: 30%;">30%</div>
+                </div>
+            </div>
+
+            <ul class="methodology-list">
+                <li>Études de cas réels</li>
+                <li>Exercices professionnels</li>
+                <li>Simulations pratiques</li>
+                <li>Encadrement personnalisé</li>
+                <li>Évaluation finale</li>
+                <li>Certification professionnelle</li>
+            </ul>
+
+            <p style="margin-top: 12px;"><strong>Nous formons des professionnels prêts à intégrer immédiatement le marché du travail.</strong></p>
+        </div>
+
+        <hr>
+
+        <div class="section">
+            <h2>CERTIFICATION</h2>
+            <p>Toutes nos formations donnent droit à un <strong>Certificat Professionnel</strong> délivré par Job Solutions and Services SARL, conformément à la réglementation en vigueur.</p>
+        </div>
+
+        <hr>
+
+        <div class="section">
+            <h2>NOS DOMAINES DE FORMATION</h2>
+            
+            <p style="text-align: center; margin-bottom: 12px;"><strong>13 Formations Spécialisées</strong></p>
+            <div class="formations-distribution">
+                <div class="distribution-item">
+                    <div class="distribution-number">1</div>
+                    <div>Trading</div>
+                </div>
+                <div class="distribution-item">
+                    <div class="distribution-number">2</div>
+                    <div>Excel</div>
+                </div>
+                <div class="distribution-item">
+                    <div class="distribution-number">3</div>
+                    <div>Fact.</div>
+                </div>
+                <div class="distribution-item">
+                    <div class="distribution-number">4</div>
+                    <div>Market.</div>
+                </div>
+                <div class="distribution-item">
+                    <div class="distribution-number">5</div>
+                    <div>RH</div>
+                </div>
+                <div class="distribution-item">
+                    <div class="distribution-number">6</div>
+                    <div>Digital</div>
+                </div>
+                <div class="distribution-item">
+                    <div class="distribution-number">7</div>
+                    <div>E-com</div>
+                </div>
+                <div class="distribution-item">
+                    <div class="distribution-number">8</div>
+                    <div>Compta</div>
+                </div>
+                <div class="distribution-item">
+                    <div class="distribution-number">9</div>
+                    <div>Pâtiss.</div>
+                </div>
+                <div class="distribution-item">
+                    <div class="distribution-number">10</div>
+                    <div>Beauté</div>
+                </div>
+                <div class="distribution-item">
+                    <div class="distribution-number">11</div>
+                    <div>Secret.</div>
+                </div>
+                <div class="distribution-item">
+                    <div class="distribution-number">12</div>
+                    <div>Bureau</div>
+                </div>
+                <div class="distribution-item">
+                    <div class="distribution-number">13</div>
+                    <div>Projet</div>
+                </div>
+            </div>
+
+            <hr style="margin: 15px 0;">
+
+            <div class="formation-card">
+                <h4>1. Trading et Marchés Financiers</h4>
+                <div>
+                    <span class="formation-badge">1 mois</span>
+                    <span class="formation-badge">Présentiel & En ligne</span>
+                </div>
+                <div><strong>Public cible :</strong> Étudiants, entrepreneurs, investisseurs</div>
+                <p style="margin: 8px 0; font-size: 0.9em;"><strong>Objectif :</strong> Former des traders capables d'analyser les marchés financiers et de gérer les risques.</p>
+                <p style="font-size: 0.9em;"><strong>Compétences acquises :</strong></p>
+                <ul class="competences-list">
+                    <li>Analyse technique et fondamentale</li>
+                    <li>Gestion du capital</li>
+                    <li>Psychologie du trading</li>
+                    <li>Utilisation des plateformes de trading</li>
+                </ul>
+            </div>
+
+            <div class="formation-card">
+                <h4>2. Excel Professionnel</h4>
+                <div>
+                    <span class="formation-badge">3 semaines</span>
+                    <span class="formation-badge">Présentiel</span>
+                </div>
+                <div><strong>Public cible :</strong> Étudiants, agents administratifs, comptables</div>
+                <p style="margin: 8px 0; font-size: 0.9em;"><strong>Compétences acquises :</strong></p>
+                <ul class="competences-list">
+                    <li>Formules et fonctions avancées</li>
+                    <li>Tableaux croisés dynamiques</li>
+                    <li>Gestion de bases de données</li>
+                    <li>Automatisation simple</li>
+                </ul>
+            </div>
+
+            <div class="formation-card">
+                <h4>3. Facturation et Gestion OHADA</h4>
+                <div>
+                    <span class="formation-badge">3 semaines</span>
+                    <span class="formation-badge">Présentiel & En ligne</span>
+                </div>
+                <div><strong>Public cible :</strong> Commerçants, PME, gestionnaires</div>
+                <p style="margin: 8px 0; font-size: 0.9em;"><strong>Compétences acquises :</strong></p>
+                <ul class="competences-list">
+                    <li>Établissement des factures conformes</li>
+                    <li>Notions comptables de base</li>
+                    <li>Gestion fiscale simplifiée</li>
+                    <li>Organisation administrative</li>
+                </ul>
+            </div>
+
+            <div class="formation-card">
+                <h4>4. Marketing Stratégique</h4>
+                <div>
+                    <span class="formation-badge">1 mois</span>
+                    <span class="formation-badge">Présentiel & En ligne</span>
+                </div>
+                <div><strong>Public cible :</strong> Entrepreneurs, responsables marketing</div>
+                <p style="margin: 8px 0; font-size: 0.9em;"><strong>Compétences acquises :</strong></p>
+                <ul class="competences-list">
+                    <li>Analyse de marché</li>
+                    <li>Positionnement stratégique</li>
+                    <li>Élaboration de plan marketing</li>
+                    <li>Stratégies de croissance</li>
+                </ul>
+            </div>
+
+            <div class="formation-card">
+                <h4>5. Ressources Humaines</h4>
+                <div>
+                    <span class="formation-badge">1 mois</span>
+                    <span class="formation-badge">Présentiel & En ligne</span>
+                </div>
+                <div><strong>Public cible :</strong> Gestionnaires, assistants RH, dirigeants</div>
+                <p style="margin: 8px 0; font-size: 0.9em;"><strong>Compétences acquises :</strong></p>
+                <ul class="competences-list">
+                    <li>Recrutement et sélection</li>
+                    <li>Gestion du personnel</li>
+                    <li>Droit du travail</li>
+                    <li>Évaluation des performances</li>
+                </ul>
+            </div>
+
+            <div class="formation-card">
+                <h4>6. Marketing Digital</h4>
+                <div>
+                    <span class="formation-badge">1 mois</span>
+                    <span class="formation-badge">Présentiel & En ligne</span>
+                </div>
+                <div><strong>Public cible :</strong> Entrepreneurs, marketeurs</div>
+                <p style="margin: 8px 0; font-size: 0.9em;"><strong>Compétences acquises :</strong></p>
+                <ul class="competences-list">
+                    <li>Publicité Facebook & Instagram</li>
+                    <li>Création de contenu</li>
+                    <li>Community management</li>
+                    <li>Stratégies de vente en ligne</li>
+                </ul>
+            </div>
+
+            <div class="formation-card">
+                <h4>7. Commerce International & E-commerce (Alibaba)</h4>
+                <div>
+                    <span class="formation-badge">1 mois</span>
+                    <span class="formation-badge">Présentiel & En ligne</span>
+                </div>
+                <div><strong>Public cible :</strong> Importateurs, commerçants, entrepreneurs</div>
+                <p style="margin: 8px 0; font-size: 0.9em;"><strong>Compétences acquises :</strong></p>
+                <ul class="competences-list">
+                    <li>Recherche de fournisseurs</li>
+                    <li>Sécurisation des transactions</li>
+                    <li>Inspection des marchandises</li>
+                    <li>Gestion des litiges</li>
+                    <li>Procédures d'importation</li>
+                </ul>
+            </div>
+
+            <div class="formation-card">
+                <h4>8. Comptabilité Pratique</h4>
+                <div>
+                    <span class="formation-badge">1 mois</span>
+                    <span class="formation-badge">Présentiel & En ligne</span>
+                </div>
+                <div><strong>Public cible :</strong> Étudiants, PME</div>
+                <p style="margin: 8px 0; font-size: 0.9em;"><strong>Compétences acquises :</strong></p>
+                <ul class="competences-list">
+                    <li>Tenue de livres</li>
+                    <li>États financiers simplifiés</li>
+                    <li>Analyse financière de base</li>
+                </ul>
+            </div>
+
+            <div class="formation-card">
+                <h4>9. Pâtisserie Professionnelle</h4>
+                <div>
+                    <span class="formation-badge">3 semaines</span>
+                    <span class="formation-badge">Présentiel</span>
+                </div>
+                <div><strong>Public cible :</strong> Jeunes entrepreneurs</div>
+                <p style="margin: 8px 0; font-size: 0.9em;"><strong>Compétences acquises :</strong></p>
+                <ul class="competences-list">
+                    <li>Techniques de base et avancées</li>
+                    <li>Gestion d'un atelier</li>
+                    <li>Calcul des coûts et rentabilité</li>
+                </ul>
+            </div>
+
+            <div class="formation-card">
+                <h4>10. Esthétique et Beauté</h4>
+                <div>
+                    <span class="formation-badge">1 mois</span>
+                    <span class="formation-badge">Présentiel</span>
+                </div>
+                <div><strong>Public cible :</strong> Jeunes femmes et entrepreneurs</div>
+                <p style="margin: 8px 0; font-size: 0.9em;"><strong>Compétences acquises :</strong></p>
+                <ul class="competences-list">
+                    <li>Soins esthétiques</li>
+                    <li>Techniques professionnelles</li>
+                    <li>Gestion d'un institut</li>
+                </ul>
+            </div>
+
+            <div class="formation-card">
+                <h4>11. Secrétariat Administratif</h4>
+                <div>
+                    <span class="formation-badge">3 semaines</span>
+                    <span class="formation-badge">Présentiel</span>
+                </div>
+                <div><strong>Public cible :</strong> Étudiants, demandeurs d'emploi</div>
+                <p style="margin: 8px 0; font-size: 0.9em;"><strong>Compétences acquises :</strong></p>
+                <ul class="competences-list">
+                    <li>Rédaction administrative</li>
+                    <li>Gestion d'agenda</li>
+                    <li>Organisation de bureau</li>
+                </ul>
+            </div>
+
+            <div class="formation-card">
+                <h4>12. Bureautique Complète</h4>
+                <div>
+                    <span class="formation-badge">3 semaines</span>
+                    <span class="formation-badge">Présentiel</span>
+                </div>
+                <div><strong>Public cible :</strong> Débutants, agents administratifs</div>
+                <p style="margin: 8px 0; font-size: 0.9em;"><strong>Compétences acquises :</strong></p>
+                <ul class="competences-list">
+                    <li>Word</li>
+                    <li>Excel</li>
+                    <li>PowerPoint</li>
+                    <li>Internet professionnel</li>
+                </ul>
+            </div>
+
+            <div class="formation-card">
+                <h4>13. Gestion de Projet</h4>
+                <div>
+                    <span class="formation-badge">1 mois</span>
+                    <span class="formation-badge">Présentiel & En ligne</span>
+                </div>
+                <div><strong>Public cible :</strong> Entrepreneurs, managers</div>
+                <p style="margin: 8px 0; font-size: 0.9em;"><strong>Compétences acquises :</strong></p>
+                <ul class="competences-list">
+                    <li>Planification</li>
+                    <li>Budgetisation</li>
+                    <li>Gestion des risques</li>
+                    <li>Suivi et évaluation</li>
+                </ul>
+            </div>
+
+            <hr>
+            <h3>AUTRES FORMATIONS PROPOSÉES</h3>
+            <div class="other-formations">
+                <div class="formation-item">Leadership et Développement Personnel</div>
+                <div class="formation-item">Entrepreneuriat et Création d'Entreprise</div>
+                <div class="formation-item">Techniques de Vente</div>
+                <div class="formation-item">Service Client & Relation Client</div>
+                <div class="formation-item">Logistique et Gestion des Stocks</div>
+                <div class="formation-item">Infographie et Design Graphique</div>
+                <div class="formation-item">Montage Vidéo Professionnel</div>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="section">
+            <h2>NOTRE ENGAGEMENT</h2>
+            <p>Chez Job Solutions and Services SARL, nous ne formons pas seulement des apprenants.</p>
+            <p><strong>Nous construisons des professionnels compétents, disciplinés et prêts à intégrer le marché du travail ou à créer leurs propres opportunités.</strong></p>
+            
+            <div class="engagement-features">
+                <div class="feature-box">
+                    <div class="feature-icon">🏢</div>
+                    <strong>Présentiel et en ligne</strong>
+                </div>
+                <div class="feature-box">
+                    <div class="feature-icon">🎓</div>
+                    <strong>Certificat professionnel</strong>
+                </div>
+                <div class="feature-box">
+                    <div class="feature-icon">🚀</div>
+                    <strong>Résultats garantis</strong>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <h2>CONTACTEZ-NOUS</h2>
+            <div class="contact-info">
+                <div class="contact-item">
+                    <strong>Téléphones</strong>
+                    +243 808 802 679<br>
+                    +234 990 009 948
+                </div>
+                <div class="contact-item">
+                    <strong>Email</strong>
+                    Info@jss-sarl.com
+                </div>
+                <div class="contact-item">
+                    <strong>Site Web</strong>
+                    www.jss-sarl.com
+                </div>
+                <div class="contact-item">
+                    <strong>Adresse</strong>
+                    Lubumbashi, N°11, Avenue centrale<br>
+                    Quartier Golf karavia
+                </div>
+            </div>
+            <p style="margin-top: 15px; border-top: 1px solid #555; padding-top: 12px; font-size: 0.8em;">
+                Copyright 2026 Job Solutions and Services SARL. Tous droits réservés.<br>
+                "Former aujourd'hui les professionnels de demain."
+            </p>
+        </footer>
+    </div>
+</body>
+</html>
